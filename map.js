@@ -1,6 +1,6 @@
 import { destinations } from "./destinations.js";
 
-const kosovoBounds = L.latLngBounds([41.85, 19.95], [43.25, 21.9]);
+let kosovoBounds;
 const markers = new Map();
 let map;
 let onSelectDestination;
@@ -9,6 +9,10 @@ let activeCategory = "all";
 let activeDestinationIds = null;
 
 export function initializeMap(onSelect) {
+  if (typeof L === "undefined") {
+    throw new Error("Leaflet did not load. Check your internet connection and reload the page.");
+  }
+  kosovoBounds = L.latLngBounds([41.85, 19.95], [43.25, 21.9]);
   onSelectDestination = onSelect;
   map = L.map("map", { scrollWheelZoom: false, zoomControl: true, minZoom: 7, maxZoom: 17 });
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {

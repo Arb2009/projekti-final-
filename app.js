@@ -4,8 +4,11 @@ import { renderReviews } from "./reviews.js";
 
 const featuredDestinations = getFeaturedDestinations();
 const favoritesKey = "explore-kosovo-favorites";
+const tripPlanKey = "explore-kosovo-trip-plan";
 const state = { category: "all", mapCategory: "all", query: "", favoritesOnly: false, selectedId: null, placesRequest: 0, language: "en" };
 let favorites = loadFavorites();
+let tripPlan = loadTripPlan();
+let selectedTripDay = 0;
 let toastTimer;
 const photoCache = new Map();
 
@@ -14,6 +17,7 @@ const translations = {
     "nav.destinations": "Destinations",
     "nav.map": "Explore the map",
     "nav.about": "About Kosovo",
+    "nav.tripPlanner": "Trip planner",
     "nav.saved": "Saved",
     "hero.eyebrow": "The heart of the Balkans",
     "hero.title": "Discover Kosovo",
@@ -30,6 +34,28 @@ const translations = {
     "destinations.eyebrow": "A good place to begin",
     "destinations.heading": "Places that stay with you",
     "destinations.link": "All destinations",
+    "trip.eyebrow": "Make it your own",
+    "trip.title": "Plan your Kosovo trip.",
+    "trip.intro": "Add places to each day, arrange your stops, and your itinerary will be saved in this browser.",
+    "trip.addDay": "Add a day",
+    "trip.print": "Print trip",
+    "trip.removeDay": "Remove day",
+    "trip.day": "Day",
+    "trip.stops": "{count} stops",
+    "trip.directions": "Directions",
+    "trip.empty": "No stops planned for this day yet. Add destinations from the cards or details.",
+    "trip.add": "Add to day {day}",
+    "trip.added": "In trip",
+    "trip.remove": "Remove stop",
+    "trip.moveUp": "Move stop up",
+    "trip.moveDown": "Move stop down",
+    "trip.dayAdded": "Day added to your trip.",
+    "trip.alreadyAdded": "That destination is already in your trip.",
+    "trip.stopAdded": "Added to your trip.",
+    "trip.stopRemoved": "Stop removed from your trip.",
+    "trip.dayRemoved": "Day removed from your trip.",
+    "trip.storageError": "Your trip is available for this session but could not be saved in this browser.",
+    "trip.printUnavailable": "Printing is unavailable in this browser.",
     "map.eyebrow": "Your next detour",
     "map.heading": "Get to know the place",
     "map.text": "From the high peaks to the lively old towns. Pick a pin, find what’s nearby, and make it your own.",
@@ -53,6 +79,7 @@ const translations = {
     "nav.destinations": "Destinacione",
     "nav.map": "Eksploroni hartën",
     "nav.about": "Rreth Kosovës",
+    "nav.tripPlanner": "Planifikuesi i udhëtimit",
     "nav.saved": "Të ruajtura",
     "hero.eyebrow": "Qendra e Ballkanit",
     "hero.title": "Zbuloni Kosovën",
@@ -69,6 +96,28 @@ const translations = {
     "destinations.eyebrow": "Një fillim i mirë",
     "destinations.heading": "Vende që ju mbajnë mend",
     "destinations.link": "Të gjitha destinacionet",
+    "trip.eyebrow": "Bëjeni tuajin",
+    "trip.title": "Planifikoni udhëtimin tuaj në Kosovë.",
+    "trip.intro": "Shtoni vende për çdo ditë, renditni ndalesat dhe itinerari do të ruhet në këtë shfletues.",
+    "trip.addDay": "Shto një ditë",
+    "trip.print": "Printo udhëtimin",
+    "trip.removeDay": "Hiq ditën",
+    "trip.day": "Dita",
+    "trip.stops": "{count} ndalesa",
+    "trip.directions": "Udhëzimet",
+    "trip.empty": "Nuk ka ende ndalesa për këtë ditë. Shtoni destinacione nga kartat ose hollësitë.",
+    "trip.add": "Shto në ditën {day}",
+    "trip.added": "Në udhëtim",
+    "trip.remove": "Hiq ndalesën",
+    "trip.moveUp": "Lëvize ndalesën lart",
+    "trip.moveDown": "Lëvize ndalesën poshtë",
+    "trip.dayAdded": "Dita u shtua në udhëtimin tuaj.",
+    "trip.alreadyAdded": "Ky destinacion është tashmë në udhëtimin tuaj.",
+    "trip.stopAdded": "U shtua në udhëtimin tuaj.",
+    "trip.stopRemoved": "Ndalesa u hoq nga udhëtimi juaj.",
+    "trip.dayRemoved": "Dita u hoq nga udhëtimi juaj.",
+    "trip.storageError": "Udhëtimi është i disponueshëm për këtë sesion, por nuk mund të ruhet në këtë shfletues.",
+    "trip.printUnavailable": "Printimi nuk është i disponueshëm në këtë shfletues.",
     "map.eyebrow": "Udhëtimi juaj i radhës",
     "map.heading": "Njihuni me vendin",
     "map.text": "Nga majat e larta te qytetet e gjalla. Zgjidhni një pikë dhe bëjeni të tuajën.",
@@ -92,6 +141,7 @@ const translations = {
     "nav.destinations": "Destinacije",
     "nav.map": "Istražite mapu",
     "nav.about": "O Kosovu",
+    "nav.tripPlanner": "Planer putovanja",
     "nav.saved": "Sačuvano",
     "hero.eyebrow": "Srce Balkana",
     "hero.title": "Otkrijte Kosovo",
@@ -108,6 +158,28 @@ const translations = {
     "destinations.eyebrow": "Dobar početak",
     "destinations.heading": "Mesta koja ostaju s vama",
     "destinations.link": "Sve destinacije",
+    "trip.eyebrow": "Učinite ga svojim",
+    "trip.title": "Isplanirajte putovanje po Kosovu.",
+    "trip.intro": "Dodajte mesta za svaki dan, poređajte stanice i plan će biti sačuvan u ovom pregledaču.",
+    "trip.addDay": "Dodaj dan",
+    "trip.print": "Odštampaj put",
+    "trip.removeDay": "Ukloni dan",
+    "trip.day": "Dan",
+    "trip.stops": "{count} stanica",
+    "trip.directions": "Uputstva",
+    "trip.empty": "Još nema planiranih stanica za ovaj dan. Dodajte destinacije sa kartica ili detalja.",
+    "trip.add": "Dodaj za dan {day}",
+    "trip.added": "U planu",
+    "trip.remove": "Ukloni stanicu",
+    "trip.moveUp": "Pomeri stanicu nagore",
+    "trip.moveDown": "Pomeri stanicu nadole",
+    "trip.dayAdded": "Dan je dodat u vaš plan.",
+    "trip.alreadyAdded": "Ova destinacija je već u vašem planu.",
+    "trip.stopAdded": "Dodato u vaš plan.",
+    "trip.stopRemoved": "Stanica je uklonjena iz vašeg plana.",
+    "trip.dayRemoved": "Dan je uklonjen iz vašeg plana.",
+    "trip.storageError": "Plan je dostupan tokom ove sesije, ali nije mogao biti sačuvan u pregledaču.",
+    "trip.printUnavailable": "Štampanje nije dostupno u ovom pregledaču.",
     "map.eyebrow": "Vaša sledeća avantura",
     "map.heading": "Upoznajte mesto",
     "map.text": "Od visokih vrhova do živih starih gradova. Izaberite oznaku i napravite ga svojim.",
@@ -149,6 +221,7 @@ function setLanguage(language) {
     button.classList.toggle("is-active", button.dataset.lang === language);
   });
   renderDestinationCards();
+  renderTripPlanner();
   applyMapFilters();
   updateSearchStatus();
   if (state.selectedId) {
@@ -197,7 +270,13 @@ renderMapFilters();
 setLanguage(state.language);
 renderDestinationCards();
 updateFavoriteCount();
-initializeMap(selectDestination);
+try {
+  initializeMap(selectDestination);
+} catch (error) {
+  console.error("Map initialization failed:", error);
+  const mapLoading = document.getElementById("map-loading");
+  mapLoading.textContent = "Map unavailable. Check your internet connection and reload.";
+}
 selectDestination(destinations[0], { moveMap: false });
 loadHeroPhoto();
 
@@ -212,6 +291,16 @@ document.getElementById("map-reset").addEventListener("click", fitKosovo);
 document.getElementById("favourites-toggle").addEventListener("click", toggleFavoritesView);
 document.getElementById("menu-toggle").addEventListener("click", toggleNavigation);
 document.getElementById("surprise-button").addEventListener("click", pickRandomDestination);
+document.getElementById("trip-add-day").addEventListener("click", addTripDay);
+document.getElementById("trip-print").addEventListener("click", printTrip);
+document.getElementById("trip-remove-day").addEventListener("click", removeTripDay);
+document.getElementById("trip-day-tabs").addEventListener("click", handleTripDayClick);
+document.getElementById("trip-day-content").addEventListener("click", handleTripStopClick);
+document.getElementById("trip-planner").addEventListener("click", handleTripAddClick);
+grid.addEventListener("click", handleTripAddClick);
+panel.addEventListener("click", handleTripAddClick);
+document.getElementById("trip-day-tabs").addEventListener("keydown", handleTripDayKeydown);
+window.addEventListener("afterprint", renderTripPlanner);
 document.querySelectorAll(".language-button").forEach((button) => button.addEventListener("click", () => setLanguage(button.dataset.lang)));
 document.querySelectorAll(".main-nav a").forEach((link) => link.addEventListener("click", closeNavigation));
 
@@ -271,7 +360,7 @@ function renderDestinationCards() {
     <article class="destination-card" data-destination="${destination.id}" style="animation-delay:${index * 55}ms">
       <div class="card-image-wrap"><div class="card-image-placeholder" aria-hidden="true"></div><a class="photo-credit card-photo-credit" hidden target="_blank" rel="noreferrer" aria-label="Photo credit"></a><span class="card-category">${categoryLabels[destination.category]}</span>
         <button class="save-button ${favorites.has(destination.id) ? "is-saved" : ""}" type="button" data-favorite="${destination.id}" aria-label="${favorites.has(destination.id) ? "Remove" : "Save"} ${escapeHtml(destination.name)} ${favorites.has(destination.id) ? "from" : "to"} favourites" aria-pressed="${favorites.has(destination.id)}">${favorites.has(destination.id) ? "♥" : "♡"}</button></div>
-      <div class="card-content"><p class="card-location">${escapeHtml(destination.area)}</p><h3><button class="card-open" type="button">${escapeHtml(destination.name)}</button></h3><p class="card-description">${escapeHtml(destination.description)}</p></div>
+      <div class="card-content"><p class="card-location">${escapeHtml(destination.area)}</p><h3><button class="card-open" type="button">${escapeHtml(destination.name)}</button></h3><p class="card-description">${escapeHtml(destination.description)}</p><button class="trip-add-button" type="button" data-trip-add="${destination.id}">${getTripAddLabel(destination.id)}</button></div>
     </article>`).join("");
   document.getElementById("destination-empty").hidden = cards.length > 0;
   grid.querySelectorAll(".destination-card").forEach((card) => {
@@ -307,7 +396,7 @@ function selectDestination(destination, { moveMap = true } = {}) {
       <div class="detail-heading"><div class="detail-overline"><span>${categoryLabels[destination.category]}</span><button class="save-button ${favorites.has(destination.id) ? "is-saved" : ""}" type="button" data-detail-favorite aria-label="${favorites.has(destination.id) ? t("detail.favoriteRemove") : t("detail.favoriteAdd")}" aria-pressed="${favorites.has(destination.id)}">${favorites.has(destination.id) ? "♥" : "♡"}</button></div><h3>${escapeHtml(destination.name)}</h3><p class="detail-location">${escapeHtml(destination.area)} · ${destination.lat.toFixed(4)}° N, ${destination.lng.toFixed(4)}° E</p></div>
       <p class="detail-copy">${escapeHtml(getDestinationDescription(destination, state.language))}</p>
       <div class="detail-activities"><h4>${translations[state.language]["selected.activityHeading"] || "What to do here"}</h4><ul>${activities}</ul></div>
-      <div class="detail-actions"><a class="button-primary" href="${getGoogleMapsDirectionsLink(destination.name, destination.lat, destination.lng)}" target="_blank" rel="noreferrer">${t("detail.getDirections")} <span aria-hidden="true">↗</span></a><a class="button-secondary more-photos" href="https://commons.wikimedia.org/wiki/Special:MediaSearch?type=image&search=${encodeURIComponent(`${destination.name} Kosovo`)}" target="_blank" rel="noreferrer">${t("detail.morePhotos")} <span aria-hidden="true">↗</span></a></div>
+      <div class="detail-actions"><a class="button-primary" href="${getGoogleMapsDirectionsLink(destination.name, destination.lat, destination.lng)}" target="_blank" rel="noreferrer">${t("detail.getDirections")} <span aria-hidden="true">↗</span></a><a class="button-secondary more-photos" href="https://commons.wikimedia.org/wiki/Special:MediaSearch?type=image&search=${encodeURIComponent(`${destination.name} Kosovo`)}" target="_blank" rel="noreferrer">${t("detail.morePhotos")} <span aria-hidden="true">↗</span></a><button class="button-secondary detail-trip-add" type="button" data-trip-add="${destination.id}">${getTripAddLabel(destination.id)}</button></div>
       <div class="detail-rating"><span class="rating-stars">☆☆☆☆☆</span><span>${t("detail.notRated")}</span></div>
       <section class="reviews-section" aria-label="Visitor reviews"></section>
     </article>`;
@@ -477,6 +566,195 @@ function updateFavoriteCount() { document.getElementById("favourite-count").text
 function loadFavorites() {
   try { return new Set(JSON.parse(localStorage.getItem(favoritesKey) || "[]").filter((id) => destinations.some((destination) => destination.id === id))); }
   catch { return new Set(); }
+}
+
+function loadTripPlan() {
+  try {
+    const stored = JSON.parse(localStorage.getItem(tripPlanKey) || "[[]]");
+    if (!Array.isArray(stored)) return [[]];
+    const seen = new Set();
+    const days = stored.filter(Array.isArray).map((day) => day.filter((id) => {
+      if (typeof id !== "string" || seen.has(id) || !destinations.some((destination) => destination.id === id)) return false;
+      seen.add(id);
+      return true;
+    }));
+    return days.length ? days : [[]];
+  } catch {
+    return [[]];
+  }
+}
+
+function saveTripPlan() {
+  try {
+    localStorage.setItem(tripPlanKey, JSON.stringify(tripPlan));
+  } catch {
+    showToast(t("trip.storageError"));
+  }
+}
+
+function renderTripPlanner() {
+  const tabs = document.getElementById("trip-day-tabs");
+  const content = document.getElementById("trip-day-content");
+  if (!tabs || !content) return;
+  selectedTripDay = Math.min(selectedTripDay, tripPlan.length - 1);
+  const removeDayButton = document.getElementById("trip-remove-day");
+  removeDayButton.disabled = tripPlan.length === 1 && tripPlan[0].length === 0;
+  removeDayButton.setAttribute("aria-label", `${t("trip.removeDay")}: ${t("trip.day")} ${selectedTripDay + 1}`);
+  tabs.innerHTML = tripPlan.map((day, index) => `
+    <button class="trip-day-tab" id="trip-day-tab-${index}" type="button" role="tab" aria-selected="${index === selectedTripDay}" aria-controls="trip-day-content" tabindex="${index === selectedTripDay ? 0 : -1}" data-trip-day="${index}">
+      ${t("trip.day")} ${index + 1}<span>${day.length}</span>
+    </button>`).join("");
+  const day = tripPlan[selectedTripDay] || [];
+  const stops = day.map((id, index) => {
+    const destination = destinations.find((place) => place.id === id);
+    if (!destination) return "";
+    return `<article class="trip-stop">
+      <span class="trip-stop-number">${index + 1}</span>
+      <div class="trip-stop-info"><button class="trip-stop-name" type="button" data-trip-open="${destination.id}">${escapeHtml(destination.name)}</button><span>${escapeHtml(destination.area)}</span></div>
+      <div class="trip-stop-actions">
+        <button type="button" data-trip-move="-1" data-trip-index="${index}" aria-label="${t("trip.moveUp")}" ${index === 0 ? "disabled" : ""}>↑</button>
+        <button type="button" data-trip-move="1" data-trip-index="${index}" aria-label="${t("trip.moveDown")}" ${index === day.length - 1 ? "disabled" : ""}>↓</button>
+        <button type="button" data-trip-remove="${index}" aria-label="${t("trip.remove")} ${escapeHtml(destination.name)}">×</button>
+      </div>
+    </article>`;
+  }).join("");
+  const routeLink = day.length ? `<a class="button-primary trip-directions" href="${getGoogleMapsDayRouteLink(day)}" target="_blank" rel="noreferrer">${t("trip.directions")} <span aria-hidden="true">↗</span></a>` : "";
+  content.setAttribute("aria-labelledby", `trip-day-tab-${selectedTripDay}`);
+  content.innerHTML = `<div class="trip-day-heading"><h3>${t("trip.day")} ${selectedTripDay + 1}</h3><span>${t("trip.stops").replace("{count}", day.length)}</span>${routeLink}</div>
+    ${stops ? `<div class="trip-stop-list">${stops}</div>` : `<p class="trip-empty">${t("trip.empty")}</p>`}`;
+  updateTripAddButtons();
+}
+
+function getTripAddLabel(destinationId) {
+  return isInTrip(destinationId) ? t("trip.added") : t("trip.add").replace("{day}", selectedTripDay + 1);
+}
+
+function isInTrip(destinationId) {
+  return tripPlan.some((day) => day.includes(destinationId));
+}
+
+function updateTripAddButtons() {
+  document.querySelectorAll("[data-trip-add]").forEach((button) => {
+    const added = isInTrip(button.dataset.tripAdd);
+    button.textContent = added ? t("trip.added") : t("trip.add").replace("{day}", selectedTripDay + 1);
+    button.disabled = added;
+    button.setAttribute("aria-label", `${button.textContent}: ${destinations.find(({ id }) => id === button.dataset.tripAdd)?.name || ""}`);
+  });
+}
+
+function addTripDay() {
+  tripPlan.push([]);
+  selectedTripDay = tripPlan.length - 1;
+  saveTripPlan();
+  renderTripPlanner();
+  document.getElementById("trip-status").textContent = t("trip.dayAdded");
+}
+
+function handleTripDayClick(event) {
+  const tab = event.target.closest("[data-trip-day]");
+  if (!tab) return;
+  selectedTripDay = Number(tab.dataset.tripDay);
+  renderTripPlanner();
+}
+
+function handleTripDayKeydown(event) {
+  if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+  event.preventDefault();
+  if (event.key === "Home") selectedTripDay = 0;
+  else if (event.key === "End") selectedTripDay = tripPlan.length - 1;
+  else selectedTripDay = (selectedTripDay + (event.key === "ArrowRight" ? 1 : -1) + tripPlan.length) % tripPlan.length;
+  renderTripPlanner();
+  document.getElementById(`trip-day-tab-${selectedTripDay}`).focus();
+}
+
+function handleTripAddClick(event) {
+  const button = event.target.closest("[data-trip-add]");
+  if (!button || button.disabled) return;
+  const destinationId = button.dataset.tripAdd;
+  if (isInTrip(destinationId)) {
+    showToast(t("trip.alreadyAdded"));
+    return;
+  }
+  tripPlan[selectedTripDay].push(destinationId);
+  saveTripPlan();
+  renderTripPlanner();
+  document.getElementById("trip-status").textContent = t("trip.stopAdded");
+  showToast(t("trip.stopAdded"));
+}
+
+function handleTripStopClick(event) {
+  const openButton = event.target.closest("[data-trip-open]");
+  if (openButton) {
+    const destination = destinations.find(({ id }) => id === openButton.dataset.tripOpen);
+    if (destination) {
+      selectDestination(destination);
+      document.getElementById("map-section").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    return;
+  }
+  const removeButton = event.target.closest("[data-trip-remove]");
+  const moveButton = event.target.closest("[data-trip-move]");
+  const day = tripPlan[selectedTripDay];
+  if (removeButton) {
+    day.splice(Number(removeButton.dataset.tripRemove), 1);
+    saveTripPlan();
+    renderTripPlanner();
+    document.getElementById("trip-status").textContent = t("trip.stopRemoved");
+    return;
+  }
+  if (moveButton) {
+    const index = Number(moveButton.dataset.tripIndex);
+    const target = index + Number(moveButton.dataset.tripMove);
+    if (target < 0 || target >= day.length) return;
+    [day[index], day[target]] = [day[target], day[index]];
+    saveTripPlan();
+    renderTripPlanner();
+  }
+}
+
+function removeTripDay() {
+  if (tripPlan.length === 1) {
+    if (!tripPlan[0].length) return;
+    tripPlan[0] = [];
+  } else {
+    tripPlan.splice(selectedTripDay, 1);
+    selectedTripDay = Math.min(selectedTripDay, tripPlan.length - 1);
+  }
+  saveTripPlan();
+  renderTripPlanner();
+  document.getElementById("trip-status").textContent = t("trip.dayRemoved");
+  showToast(t("trip.dayRemoved"));
+}
+
+function printTrip() {
+  if (typeof window.print !== "function") {
+    showToast(t("trip.printUnavailable"));
+    return;
+  }
+  document.getElementById("trip-day-content").innerHTML = tripPlan.map((day, index) => {
+    const destinationsForDay = day.map((id) => destinations.find((destination) => destination.id === id)).filter(Boolean);
+    const items = destinationsForDay.map((destination, stopIndex) => `
+      <article class="trip-stop">
+        <span class="trip-stop-number">${stopIndex + 1}</span>
+        <div class="trip-stop-info"><strong>${escapeHtml(destination.name)}</strong><span>${escapeHtml(destination.area)}</span></div>
+      </article>`).join("");
+    const routeLink = destinationsForDay.length ? `<a class="button-primary trip-directions" href="${getGoogleMapsDayRouteLink(day)}" target="_blank" rel="noreferrer">${t("trip.directions")}</a>` : "";
+    return `<section class="trip-print-day"><div class="trip-day-heading"><h3>${t("trip.day")} ${index + 1}</h3><span>${t("trip.stops").replace("{count}", destinationsForDay.length)}</span>${routeLink}</div>${items || `<p class="trip-empty">${t("trip.empty")}</p>`}</section>`;
+  }).join("");
+  window.print();
+}
+
+function getGoogleMapsDayRouteLink(day) {
+  const places = day.map((id) => destinations.find((destination) => destination.id === id)).filter(Boolean);
+  const params = new URLSearchParams({ api: "1" });
+  if (places.length === 1) {
+    params.set("destination", `${places[0].name}, Kosovo`);
+  } else {
+    params.set("origin", `${places[0].name}, Kosovo`);
+    params.set("destination", `${places[places.length - 1].name}, Kosovo`);
+    if (places.length > 2) params.set("waypoints", places.slice(1, -1).map(({ name }) => `${name}, Kosovo`).join("|"));
+  }
+  return `https://www.google.com/maps/dir/?${params}`;
 }
 function toggleNavigation() {
   const button = document.getElementById("menu-toggle");

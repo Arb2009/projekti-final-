@@ -1,16 +1,18 @@
 # Explore Kosovo
 
-A responsive, map-led tourism guide built with HTML, CSS, vanilla JavaScript, Leaflet, and OpenStreetMap. The app includes 17 hand-curated destination coordinates, location search, category filters, browser-saved favourites, live nearby listings, Wikimedia Commons photographs with visible credits, and visitor reviews persisted by the included backend.
+A responsive, map-led tourism guide built with HTML, CSS, vanilla JavaScript, Leaflet, and OpenStreetMap. The app includes 17 hand-curated destination coordinates, location search, category filters, browser-saved favourites and day-by-day trip plans, live nearby listings, Wikimedia Commons photographs with visible credits, and visitor reviews persisted by the included backend.
 
 ## Run in Visual Studio Code
 
 1. Install Node.js 20 or newer.
-2. Open the `explore-kosovo` folder in Visual Studio Code.
-3. Open a terminal in the `backend` folder and run `npm install` once.
+2. Open the project folder in Visual Studio Code.
+3. Open a terminal in the project folder and run `npm install` once.
 4. Start the website and API with `npm start` (or `npm run dev` while developing).
 5. Open <http://localhost:3000>.
 
-The API writes visitor-submitted reviews to `backend/reviews.json`; these are not independently verified. To curate source-linked entries manually, edit the array in `data/manual-reviews.js`; those entries display separately and do not affect visitor ratings. The `destinationId` must match an ID in `js/destinations.js`. Only republish review text you have permission to use; otherwise add your own summary and link to the source. A few fictional demonstration examples appear in a separate, clearly labelled section for Rugova Canyon, Prizren, and Mirusha Waterfalls. They are UI examples only, are not stored by the API, and do not affect visitor ratings. The deployed service should add moderation, rate limiting, and backups before accepting public submissions.
+The API writes visitor-submitted reviews to `reviews.json`; these are not independently verified. To curate source-linked entries manually, edit the array in `manual-reviews.js`; those entries display separately and do not affect visitor ratings. The `destinationId` must match an ID in `destinations.js`. Only republish review text you have permission to use; otherwise add your own summary and link to the source. A few fictional demonstration examples appear in a separate, clearly labelled section for Rugova Canyon, Prizren, and Mirusha Waterfalls. They are UI examples only, are not stored by the API, and do not affect visitor ratings. The deployed service should add moderation, rate limiting, and backups before accepting public submissions.
+
+Trip plans are saved locally in the visitor's browser. Visitors can organize destinations by day, reorder or remove stops, open a Google Maps route for a day, and print the complete itinerary.
 
 Manual entry format (add objects to the exported array):
 
@@ -39,15 +41,15 @@ export const manualReviews = [
 ## Project layout
 
 ```text
-explore-kosovo/
+project/
   index.html
-  css/style.css
-  js/app.js
-  js/map.js
-  js/destinations.js
-  js/reviews.js
-  data/manual-reviews.js
-  backend/package.json
-  backend/server.js
-  backend/reviews.json   (created when the API first accepts a review)
+  style.css
+  app.js
+  map.js
+  destinations.js
+  reviews.js
+  manual-reviews.js
+  package.json
+  server.js
+  reviews.json   (created when the API first accepts a review)
 ```

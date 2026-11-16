@@ -1,4 +1,4 @@
-import { manualReviews } from "../data/manual-reviews.js";
+import { manualReviews } from "./manual-reviews.js";
 
 const reviewsContainer = document.getElementById("place-panel");
 const reviewCache = new Map();

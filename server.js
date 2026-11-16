@@ -5,7 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const backendDirectory = path.dirname(fileURLToPath(import.meta.url));
-const siteDirectory = path.resolve(backendDirectory, "..");
+const siteDirectory = backendDirectory;
 const database = new Low(new JSONFile(path.join(backendDirectory, "reviews.json")), { reviews: [] });
 const app = express();
 const port = Number(process.env.PORT) || 3000;
