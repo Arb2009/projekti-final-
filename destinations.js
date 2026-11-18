@@ -1,3 +1,5 @@
+// Destination data: category filters, map locations, photo credits, and descriptions.
+// Each destination includes an ID, coordinates, category, area, icon, and optional photo.
 export const categories = [
   { id: "all", label: "All places" },
   { id: "nature", label: "Nature" },
@@ -31,10 +33,12 @@ export const destinations = [
   { id: "visoki-decani", name: "Visoki Dečani Monastery", category: "culture", area: "Deçan", lat: 42.5478, lng: 20.289, icon: "▧", description: "A 14th-century Serbian Orthodox monastery set in a wooded valley near Deçan, celebrated for its frescoes and Romanesque architecture. Visitors should check current access guidance." },
   { id: "gracanica-monastery", name: "Gračanica Monastery", category: "culture", area: "Gračanica", lat: 42.6022, lng: 21.1959, icon: "▧", description: "A medieval Serbian Orthodox monastery south-east of Prishtina, noted for its distinctive Byzantine architecture and richly painted interior." },
   { id: "ulpiana", name: "Ulpiana Archaeological Site", category: "culture", area: "Gračanica", lat: 42.5906, lng: 21.1597, icon: "▧", description: "Explore the excavated remains of an ancient Roman and Byzantine settlement set in open countryside south of Prishtina." },
+  { id: "adem-jashari-memorial", name: "Adem Jashari Memorial Complex", category: "culture", area: "Prekaz i Epërm, Skenderaj", lat: 42.754278, lng: 20.805583, icon: "▧", photo: { url: "https://commons.wikimedia.org/wiki/Special:FilePath/Jashari family houses in Prekaz.jpg?width=1200", page: "https://commons.wikimedia.org/wiki/File:Jashari_family_houses_in_Prekaz.jpg", artist: "Arianit", license: "CC BY-SA 4.0" }, description: "A national memorial and museum complex honouring Adem Jashari and the Jashari family, with preserved buildings and exhibits documenting Kosovo's 1998–1999 history." },
 ];
 
 export const categoryLabels = Object.fromEntries(categories.map(({ id, label }) => [id, label]));
 
+// Albanian and Serbian translations for destination descriptions.
 const translatedDescriptions = {
   sq: {
     "rugova-canyon": "Një kanion mbresëlënës gëlqeror në perëndim të Pejës, me shtigje përgjatë lumit, ujëvara, rrugë për ngjitje dhe fshatra malore në shpatet e tij.",
@@ -57,6 +61,7 @@ const translatedDescriptions = {
     "visoki-decani": "Një manastir ortodoks serb i shekullit të 14-të, në një luginë të pyllëzuar pranë Deçanit, i njohur për afresket dhe arkitekturën romane. Kontrolloni udhëzimet aktuale për vizitorët.",
     "gracanica-monastery": "Një manastir mesjetar ortodoks serb në juglindje të Prishtinës, i njohur për arkitekturën e veçantë bizantine dhe brendësinë e pikturuar me pasuri.",
     "ulpiana": "Eksploroni mbetjet e gërmuara të një vendbanimi të lashtë romak dhe bizantin, të vendosur në fushë të hapur në jug të Prishtinës.",
+    "adem-jashari-memorial": "Një kompleks kombëtar memorial dhe muze që nderon Adem Jasharin dhe familjen Jashari, me ndërtesa të ruajtura dhe ekspozita që dokumentojnë historinë e Kosovës 1998–1999.",
   },
   sr: {
     "rugova-canyon": "Impresivan krečnjački kanjon zapadno od Peći, sa rečnim stazama, vodopadima, penjačkim rutama i planinskim selima na obroncima.",
@@ -79,25 +84,89 @@ const translatedDescriptions = {
     "visoki-decani": "Srpski pravoslavni manastir iz 14. veka u šumovitoj dolini blizu Dečana, poznat po freskama i romaničkoj arhitekturi. Proverite aktuelne smernice za posetioce.",
     "gracanica-monastery": "Srednjovekovni srpski pravoslavni manastir jugoistočno od Prištine, poznat po prepoznatljivoj vizantijskoj arhitekturi i bogato oslikanoj unutrašnjosti.",
     "ulpiana": "Istražite iskopane ostatke antičkog rimskog i vizantijskog naselja u otvorenom predelu južno od Prištine.",
+    "adem-jashari-memorial": "Nacionalni memorijalni i muzejski kompleks posvećen Ademu Jašariju i porodici Jašari, sa očuvanim zgradama i izložbama koje dokumentuju istoriju Kosova 1998–1999.",
   },
 };
 
+// Return the localized description or fall back to the English description.
 export function getDestinationDescription(destination, language = "en") {
   return translatedDescriptions[language]?.[destination.id] || destination.description;
 }
 
-export function getActivityIdeas(destination) {
+// Return localized suggested activities based on destination category.
+export function getActivityIdeas(destination, language = "en") {
   const baseIdeas = {
-    nature: ["Hike scenic trails", "Take photos from viewpoints", "Enjoy a slow walk in the landscape"],
-    mountain: ["Walk mountain trails", "Pause at a panoramic viewpoint", "Explore high-country scenery"],
-    lake: ["Relax by the water", "Take a scenic stroll around the shore", "Enjoy a quiet picnic or boat ride"],
-    city: ["Explore the old centre", "Visit local cafés and streets", "Discover historic landmarks"],
-    culture: ["Visit heritage sites", "Learn local history", "Explore traditional architecture"],
-    park: ["Picnic in green spaces", "Enjoy a family walk", "Take in the fresh air"],
+    en: {
+      nature: ["Hike scenic trails", "Take photos from viewpoints", "Enjoy a slow walk in the landscape"],
+      mountain: ["Walk mountain trails", "Pause at a panoramic viewpoint", "Explore high-country scenery"],
+      lake: ["Relax by the water", "Take a scenic stroll around the shore", "Enjoy a quiet picnic or boat ride"],
+      city: ["Explore the old centre", "Visit local cafés and streets", "Discover historic landmarks"],
+      culture: ["Visit heritage sites", "Learn local history", "Explore traditional architecture"],
+      park: ["Picnic in green spaces", "Enjoy a family walk", "Take in the fresh air"],
+    },
+    sq: {
+      nature: ["Ecni në shtigje panoramike", "Bëni foto nga pikat pamore", "Shijoni një shëtitje të qetë në natyrë"],
+      mountain: ["Ecni në shtigjet malore", "Ndaleni në një pikë panoramike", "Eksploroni peizazhet malore"],
+      lake: ["Relaksohuni pranë ujit", "Shëtitni përgjatë bregut", "Shijoni një piknik të qetë ose vozitje me varkë"],
+      city: ["Eksploroni qendrën e vjetër", "Vizitoni kafenetë dhe rrugët lokale", "Zbuloni monumentet historike"],
+      culture: ["Vizitoni vendet e trashëgimisë", "Mësoni historinë lokale", "Eksploroni arkitekturën tradicionale"],
+      park: ["Piknik në hapësirat e gjelbra", "Bëni një shëtitje familjare", "Shijoni ajrin e freskët"],
+    },
+    sr: {
+      nature: ["Hodajte slikovitim stazama", "Fotografišite sa vidikovaca", "Uživajte u mirnoj šetnji prirodom"],
+      mountain: ["Hodajte planinskim stazama", "Zastanite na panoramskom vidikovcu", "Istražite planinski krajolik"],
+      lake: ["Opustite se kraj vode", "Prošetajte obalom", "Uživajte u pikniku ili vožnji čamcem"],
+      city: ["Istražite stari centar", "Posetite lokalne kafiće i ulice", "Otkrijte istorijske znamenitosti"],
+      culture: ["Posetite kulturna dobra", "Upoznajte lokalnu istoriju", "Istražite tradicionalnu arhitekturu"],
+      park: ["Piknikujte u zelenilu", "Prošetajte sa porodicom", "Uživajte u svežem vazduhu"],
+    },
   };
-  const ideas = baseIdeas[destination.category] || ["Explore the surroundings", "Take in the scenery", "Spend time outdoors"];
-  const title = destination.name.includes("Lake") ? "Relax by the water" : destination.name.includes("Canyon") ? "Hike and admire the views" : destination.name.includes("Prizren") ? "Wander the old streets" : destination.name.includes("Monastery") ? "Visit the heritage site" : destination.name.includes("Park") ? "Enjoy the outdoors" : destination.name.includes("Fortress") ? "Explore the historic fortifications" : ideas[0];
+  const ideas = baseIdeas[language]?.[destination.category] || baseIdeas.en[destination.category] || (language === "sq"
+    ? ["Eksploroni rrethinat", "Admjoni peizazhin", "Kaloni kohë në natyrë"]
+    : language === "sr"
+      ? ["Istražite okolinu", "Uživajte u pejzažu", "Provedite vreme napolju"]
+      : ["Explore the surroundings", "Take in the scenery", "Spend time outdoors"]);
+  const title = language === "sq"
+    ? destination.name.includes("Memorial") ? "Mësoni historinë e kompleksit" : destination.name.includes("Monastery") ? "Vizitoni vendin e trashëgimisë" : destination.name.includes("Park") ? "Shijoni natyrën" : destination.name.includes("Fortress") ? "Eksploroni fortifikimet historike" : destination.name.includes("Canyon") ? "Ecni dhe admironi pamjet" : destination.name.includes("Lake") ? "Relaksohuni pranë ujit" : ideas[0]
+    : language === "sr"
+      ? destination.name.includes("Memorial") ? "Upoznajte istoriju kompleksa" : destination.name.includes("Monastery") ? "Posetite kulturno dobro" : destination.name.includes("Park") ? "Uživajte u prirodi" : destination.name.includes("Fortress") ? "Istražite istorijske utvrde" : destination.name.includes("Canyon") ? "Hodajte i uživajte u pogledima" : destination.name.includes("Lake") ? "Opustite se kraj vode" : ideas[0]
+      : destination.name.includes("Lake") ? "Relax by the water" : destination.name.includes("Canyon") ? "Hike and admire the views" : destination.name.includes("Prizren") ? "Wander the old streets" : destination.name.includes("Monastery") ? "Visit the heritage site" : destination.name.includes("Memorial") ? "Learn about the site's history" : destination.name.includes("Park") ? "Enjoy the outdoors" : destination.name.includes("Fortress") ? "Explore the historic fortifications" : ideas[0];
   return [title, ...ideas.slice(1)];
+}
+
+// Return suggested duration, difficulty, and best season for a destination.
+export function getPracticalDetails(destination, language = "en") {
+  const details = {
+    nature: { duration: "2–4 hours", difficulty: "Moderate", season: "Spring–Autumn" },
+    mountain: { duration: "Half day", difficulty: "Moderate–Hard", season: "May–October" },
+    lake: { duration: "1–3 hours", difficulty: "Easy", season: "May–October" },
+    city: { duration: "Half day", difficulty: "Easy", season: "Year-round" },
+    culture: { duration: "1–2 hours", difficulty: "Easy", season: "Year-round" },
+    park: { duration: "1–3 hours", difficulty: "Easy", season: "March–November" },
+  };
+  let result;
+  if (destination.category === "nature" && /cave/i.test(destination.name)) {
+    result = { duration: "1–2 hours", difficulty: "Easy", season: "Year-round" };
+  } else if (/ski/i.test(destination.name)) {
+    result = { duration: "Full day", difficulty: "Moderate", season: "Winter" };
+  } else {
+    result = details[destination.category] || { duration: "Half day", difficulty: "Easy", season: "Year-round" };
+  }
+  if (language === "sq") {
+    return {
+      duration: result.duration.replace("hours", "orë").replace("Half day", "Gjysmë dite").replace("Full day", "Ditë e plotë"),
+      difficulty: result.difficulty === "Easy" ? "E lehtë" : result.difficulty === "Moderate" ? "Mesatare" : "Mesatare–E vështirë",
+      season: result.season === "Year-round" ? "Gjithë vitin" : result.season === "Winter" ? "Dimër" : result.season === "Spring–Autumn" ? "Pranverë–Vjeshtë" : result.season === "May–October" ? "Maj–Tetor" : "Mars–Nëntor",
+    };
+  }
+  if (language === "sr") {
+    return {
+      duration: result.duration.replace("hours", "sati").replace("Half day", "Pola dana").replace("Full day", "Ceo dan"),
+      difficulty: result.difficulty === "Easy" ? "Lako" : result.difficulty === "Moderate" ? "Srednje" : "Srednje–Teško",
+      season: result.season === "Year-round" ? "Cele godine" : result.season === "Winter" ? "Zima" : result.season === "Spring–Autumn" ? "Proleće–Jesen" : result.season === "May–October" ? "Maj–Oktobar" : "Mart–Novembar",
+    };
+  }
+  return result;
 }
 
 export function getFeaturedDestinations() {

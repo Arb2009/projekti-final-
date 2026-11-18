@@ -1,7 +1,8 @@
-import { categories, categoryLabels, destinations, getActivityIdeas, getDestinationDescription, getFeaturedDestinations, mapCategories } from "./destinations.js";
+import { categories, categoryLabels, destinations, getActivityIdeas, getDestinationDescription, getFeaturedDestinations, getPracticalDetails, mapCategories } from "./destinations.js";
 import { filterMapMarkers, fitKosovo, focusDestination, initializeMap, replaceNearbyMarkers, showGeocodedPlace } from "./map.js";
 import { renderReviews } from "./reviews.js";
 
+// Shared application state: filters, search text, favourites, selected place, and language.
 const featuredDestinations = getFeaturedDestinations();
 const favoritesKey = "explore-kosovo-favorites";
 const tripPlanKey = "explore-kosovo-trip-plan";
@@ -12,6 +13,7 @@ let selectedTripDay = 0;
 let toastTimer;
 const photoCache = new Map();
 
+// UI translations are keyed by language and used for labels, messages, and buttons.
 const translations = {
   en: {
     "nav.destinations": "Destinations",
@@ -26,7 +28,10 @@ const translations = {
     "search.label": "Search places in Kosovo",
     "search.placeholder": "Try “Prizren” or “waterfalls”",
     "search.button": "Explore",
-    "search.status": "17 places to start your journey",
+    "search.status": "{count} places to start your journey",
+    "practical.duration": "Duration",
+    "practical.difficulty": "Difficulty",
+    "practical.season": "Best season",
     "surprise.button": "Surprise me",
     "about.eyebrow": "Nature and culture in one place",
     "about.text": "Kosovo blends dramatic mountain landscapes, alpine lakes, deep valleys, and a rich cultural heritage shaped by Ottoman, Balkan, and European influences.",
@@ -73,6 +78,8 @@ const translations = {
     "detail.favoriteAdd": "Add to favourites",
     "detail.favoriteRemove": "Remove from favourites",
     "selected.activityHeading": "What to do here",
+    "detail.loadingPhoto": "Loading photo",
+    "detail.noPhoto": "No photo available",
     "random.result": "Picked a surprise destination for you",
   },
   sq: {
@@ -88,7 +95,10 @@ const translations = {
     "search.label": "Kërkoni vende në Kosovë",
     "search.placeholder": "Provojeni “Prizrenin” ose “ujëvarat”",
     "search.button": "Eksploro",
-    "search.status": "17 vende për të nisur udhëtimin tuaj",
+    "search.status": "{count} vende për të nisur udhëtimin tuaj",
+    "practical.duration": "Kohëzgjatja",
+    "practical.difficulty": "Vështirësia",
+    "practical.season": "Sezoni më i mirë",
     "surprise.button": "Çudi mua",
     "about.eyebrow": "Natyra dhe kultura në një vend",
     "about.text": "Kosova kombinon peizazhe dramatike malore, liqene alpine, lugina të thella dhe trashëgimi të pasur kulturore të formuar nga ndikimet osmane, ballkanike dhe evropiane.",
@@ -135,6 +145,8 @@ const translations = {
     "detail.favoriteAdd": "Shto te të ruajturat",
     "detail.favoriteRemove": "Hiq nga të ruajturat",
     "selected.activityHeading": "Çfarë mund të bëni këtu",
+    "detail.loadingPhoto": "Po ngarkohet fotografia",
+    "detail.noPhoto": "Nuk ka fotografi",
     "random.result": "Zgjodhëm një vend të çuditshëm për ju",
   },
   sr: {
@@ -150,7 +162,10 @@ const translations = {
     "search.label": "Pretražite mesta u Kosovu",
     "search.placeholder": "Probajte “Prizren” ili “vodopadi”",
     "search.button": "Istraži",
-    "search.status": "17 mesta za početak putovanja",
+    "search.status": "{count} mesta za početak putovanja",
+    "practical.duration": "Trajanje",
+    "practical.difficulty": "Težina",
+    "practical.season": "Najbolja sezona",
     "surprise.button": "Iznenadi me",
     "about.eyebrow": "Priroda i kultura na jednom mestu",
     "about.text": "Kosovo spaja dramatične planinske pejzaže, alpske jezera, duboke doline i bogato kulturno nasleđe oblikovano osmanskim, balkanskim i evropskim uticajima.",
@@ -197,14 +212,18 @@ const translations = {
     "detail.favoriteAdd": "Dodaj u omiljene",
     "detail.favoriteRemove": "Ukloni iz omiljenih",
     "selected.activityHeading": "Šta možete raditi ovde",
+    "detail.loadingPhoto": "Fotografija se učitava",
+    "detail.noPhoto": "Fotografija nije dostupna",
     "random.result": "Izabrali smo vam iznenađujuću destinaciju",
   }
 };
 
+// Return a translation for the active language, falling back to English or custom text.
 function t(key, fallback = "") {
   return translations[state.language]?.[key] || translations.en[key] || fallback;
 }
 
+// Switch the active language and rerender language-dependent page sections.
 function setLanguage(language) {
   state.language = language;
   document.documentElement.lang = language;
@@ -222,6 +241,7 @@ function setLanguage(language) {
   });
   renderDestinationCards();
   renderTripPlanner();
+  renderSearchSuggestions(state.query);
   applyMapFilters();
   updateSearchStatus();
   if (state.selectedId) {
@@ -230,16 +250,18 @@ function setLanguage(language) {
   }
 }
 
+// Update the search result message shown below the hero search field.
 function updateSearchStatus() {
   const count = getFilteredDestinations().length;
   const text = state.query
     ? count
       ? translations[state.language]["search.status.found"].replace("{count}", count)
       : translations[state.language]["search.status.empty"]
-    : translations[state.language]["search.status"];
+    : translations[state.language]["search.status"].replace("{count}", destinations.length);
   searchStatus.textContent = text;
 }
 
+// Select a random destination and open its map details.
 function pickRandomDestination() {
   const pool = destinations.filter(({ id }) => id !== state.selectedId);
   const chosen = pool[Math.floor(Math.random() * pool.length)] || destinations[0];
@@ -248,6 +270,7 @@ function pickRandomDestination() {
   showToast(translations[state.language]["random.result"] || translations.en["random.result"]);
 }
 
+// Display a short temporary confirmation message.
 function showToast(message) {
   const existing = document.querySelector(".toast");
   if (existing) existing.remove();
@@ -265,6 +288,8 @@ const searchInput = document.getElementById("destination-search");
 const searchStatus = document.getElementById("search-status");
 
 document.getElementById("year").textContent = new Date().getFullYear();
+document.getElementById("hero-index-total").textContent = String(destinations.length).padStart(2, "0");
+renderSearchSuggestions();
 renderCategoryFilters();
 renderMapFilters();
 setLanguage(state.language);
@@ -283,6 +308,7 @@ loadHeroPhoto();
 document.getElementById("search-form").addEventListener("submit", searchPlaces);
 searchInput.addEventListener("input", () => {
   state.query = searchInput.value.trim();
+  renderSearchSuggestions(state.query);
   renderDestinationCards();
   applyMapFilters();
   updateSearchStatus();
@@ -304,6 +330,32 @@ window.addEventListener("afterprint", renderTripPlanner);
 document.querySelectorAll(".language-button").forEach((button) => button.addEventListener("click", () => setLanguage(button.dataset.lang)));
 document.querySelectorAll(".main-nav a").forEach((link) => link.addEventListener("click", closeNavigation));
 
+// Show popular searches initially or matching destination suggestions while typing.
+function renderSearchSuggestions(query = "") {
+  const container = document.getElementById("search-suggestions");
+  const normalized = query.toLocaleLowerCase();
+  const matches = normalized
+    ? destinations.filter((destination) => `${destination.name} ${destination.area} ${categoryLabels[destination.category]}`
+        .toLocaleLowerCase().includes(normalized)).slice(0, 5)
+    : [destinations.find(({ id }) => id === "prizren"), destinations.find(({ id }) => id === "rugova-canyon"), destinations.find(({ id }) => id === "mirusha-waterfalls")].filter(Boolean);
+  container.innerHTML = matches.map((destination) =>
+    `<button type="button" data-search-suggestion="${escapeHtml(destination.name)}">${escapeHtml(destination.name)}</button>`
+  ).join("");
+  container.hidden = matches.length === 0;
+}
+
+document.getElementById("search-suggestions").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-search-suggestion]");
+  if (!button) return;
+  searchInput.value = button.dataset.searchSuggestion;
+  state.query = searchInput.value;
+  renderDestinationCards();
+  applyMapFilters();
+  updateSearchStatus();
+  searchInput.focus();
+});
+
+// Build category buttons for filtering destination cards.
 function renderCategoryFilters() {
   const container = document.getElementById("category-filters");
   container.innerHTML = categories.map(({ id, label }) => `<button class="category-chip" type="button" data-category="${id}" aria-pressed="${id === state.category}">${label}</button>`).join("");
@@ -342,6 +394,7 @@ function getGoogleMapsDirectionsLink(name, lat, lng) {
   return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destination)}`;
 }
 
+// Apply search text, category, and favourites filters to the destination list.
 function getFilteredDestinations() {
   const query = state.query.toLocaleLowerCase();
   return destinations.filter((destination) => {
@@ -352,15 +405,23 @@ function getFilteredDestinations() {
   });
 }
 
+function renderPracticalMeta(destination) {
+  const details = getPracticalDetails(destination, state.language);
+  return `<div class="card-meta" aria-label="Practical details">
+    <span><small>${t("practical.duration")}</small>${escapeHtml(details.duration)}</span>
+    <span><small>${t("practical.difficulty")}</small>${escapeHtml(details.difficulty)}</span>
+  </div>`;
+}
+
+// Render destination cards and wire their photo, save, and trip-plan actions.
 function renderDestinationCards() {
   const visible = getFilteredDestinations();
-  const visibleIds = new Set(visible.map(({ id }) => id));
-  const cards = featuredDestinations.filter(({ id }) => visibleIds.has(id));
+  const cards = visible;
   grid.innerHTML = cards.map((destination, index) => `
     <article class="destination-card" data-destination="${destination.id}" style="animation-delay:${index * 55}ms">
       <div class="card-image-wrap"><div class="card-image-placeholder" aria-hidden="true"></div><a class="photo-credit card-photo-credit" hidden target="_blank" rel="noreferrer" aria-label="Photo credit"></a><span class="card-category">${categoryLabels[destination.category]}</span>
         <button class="save-button ${favorites.has(destination.id) ? "is-saved" : ""}" type="button" data-favorite="${destination.id}" aria-label="${favorites.has(destination.id) ? "Remove" : "Save"} ${escapeHtml(destination.name)} ${favorites.has(destination.id) ? "from" : "to"} favourites" aria-pressed="${favorites.has(destination.id)}">${favorites.has(destination.id) ? "♥" : "♡"}</button></div>
-      <div class="card-content"><p class="card-location">${escapeHtml(destination.area)}</p><h3><button class="card-open" type="button">${escapeHtml(destination.name)}</button></h3><p class="card-description">${escapeHtml(destination.description)}</p><button class="trip-add-button" type="button" data-trip-add="${destination.id}">${getTripAddLabel(destination.id)}</button></div>
+      <div class="card-content"><p class="card-location">${escapeHtml(destination.area)}</p><h3><button class="card-open" type="button">${escapeHtml(destination.name)}</button></h3><p class="card-description">${escapeHtml(getDestinationDescription(destination, state.language))}</p>${renderPracticalMeta(destination)}<button class="trip-add-button" type="button" data-trip-add="${destination.id}">${getTripAddLabel(destination.id)}</button></div>
     </article>`).join("");
   document.getElementById("destination-empty").hidden = cards.length > 0;
   grid.querySelectorAll(".destination-card").forEach((card) => {
@@ -384,17 +445,26 @@ function applyMapFilters() {
   filterMapMarkers({ category: state.mapCategory, destinationIds: visibleIds });
 }
 
+// Render the right-side place panel and move the map to the selected destination.
 function selectDestination(destination, { moveMap = true } = {}) {
   if (!destination) return;
   state.selectedId = destination.id;
+  const destinationIndex = destinations.findIndex(({ id }) => id === destination.id);
+  document.getElementById("hero-index-current").textContent = String(destinationIndex + 1).padStart(2, "0");
   const requestId = ++state.placesRequest;
   replaceNearbyMarkers([]);
-  const activities = getActivityIdeas(destination).map((activity) => `<li>${escapeHtml(activity)}</li>`).join("");
+  const activities = getActivityIdeas(destination, state.language).map((activity) => `<li>${escapeHtml(activity)}</li>`).join("");
+  const practical = getPracticalDetails(destination, state.language);
   panel.innerHTML = `
     <article class="place-detail" data-selected="${destination.id}">
-      <div class="detail-photo-wrap"><div class="card-image-placeholder" aria-hidden="true"></div><a class="photo-credit" hidden target="_blank" rel="noreferrer"></a></div>
+      <div class="detail-photo-wrap"><div class="detail-photo-loading" role="status"><span class="loading-spinner" aria-hidden="true"></span><span>${t("detail.loadingPhoto")}</span></div><a class="photo-credit" hidden target="_blank" rel="noreferrer"></a></div>
       <div class="detail-heading"><div class="detail-overline"><span>${categoryLabels[destination.category]}</span><button class="save-button ${favorites.has(destination.id) ? "is-saved" : ""}" type="button" data-detail-favorite aria-label="${favorites.has(destination.id) ? t("detail.favoriteRemove") : t("detail.favoriteAdd")}" aria-pressed="${favorites.has(destination.id)}">${favorites.has(destination.id) ? "♥" : "♡"}</button></div><h3>${escapeHtml(destination.name)}</h3><p class="detail-location">${escapeHtml(destination.area)} · ${destination.lat.toFixed(4)}° N, ${destination.lng.toFixed(4)}° E</p></div>
       <p class="detail-copy">${escapeHtml(getDestinationDescription(destination, state.language))}</p>
+      <dl class="detail-practical">
+        <div><dt>${t("practical.duration")}</dt><dd>${escapeHtml(practical.duration)}</dd></div>
+        <div><dt>${t("practical.difficulty")}</dt><dd>${escapeHtml(practical.difficulty)}</dd></div>
+        <div><dt>${t("practical.season")}</dt><dd>${escapeHtml(practical.season)}</dd></div>
+      </dl>
       <div class="detail-activities"><h4>${translations[state.language]["selected.activityHeading"] || "What to do here"}</h4><ul>${activities}</ul></div>
       <div class="detail-actions"><a class="button-primary" href="${getGoogleMapsDirectionsLink(destination.name, destination.lat, destination.lng)}" target="_blank" rel="noreferrer">${t("detail.getDirections")} <span aria-hidden="true">↗</span></a><a class="button-secondary more-photos" href="https://commons.wikimedia.org/wiki/Special:MediaSearch?type=image&search=${encodeURIComponent(`${destination.name} Kosovo`)}" target="_blank" rel="noreferrer">${t("detail.morePhotos")} <span aria-hidden="true">↗</span></a><button class="button-secondary detail-trip-add" type="button" data-trip-add="${destination.id}">${getTripAddLabel(destination.id)}</button></div>
       <div class="detail-rating"><span class="rating-stars">☆☆☆☆☆</span><span>${t("detail.notRated")}</span></div>
@@ -410,11 +480,23 @@ function selectDestination(destination, { moveMap = true } = {}) {
 
 async function loadDestinationPhoto(destination, requestId) {
   let photo;
+  if (destination.photo) {
+    photo = destination.photo;
+  } else {
   try {
     photo = await getCommonsPhoto(`${destination.name} Kosovo`) || destination.photo;
-  } catch { photo = null; }
+  } catch { photo = destination.photo || null; }
+  }
   if (requestId !== state.placesRequest || state.selectedId !== destination.id) return;
   if (photo) displayDetailPhoto(destination, photo);
+  else {
+    const photoWrap = panel.querySelector(".detail-photo-wrap");
+    const loading = photoWrap?.querySelector(".detail-photo-loading");
+    if (loading) {
+      loading.classList.add("is-failed");
+      loading.innerHTML = `<span>${escapeHtml(t("detail.noPhoto"))}</span>`;
+    }
+  }
 }
 
 async function getCommonsPhoto(searchQuery) {
@@ -436,6 +518,7 @@ async function getCommonsPhoto(searchQuery) {
 
 async function loadCardPhoto(destination, card) {
   if (destination.photo) displayCardPhoto(destination, card, destination.photo);
+  if (destination.photo) return;
   const photo = await getCommonsPhoto(`${destination.name} Kosovo`);
   if (photo) displayCardPhoto(destination, card, photo);
 }
@@ -464,13 +547,22 @@ function displayDetailPhoto(destination, photo) {
   const photoWrap = panel.querySelector(".detail-photo-wrap");
   if (!photoWrap || photoWrap.dataset.photoPage === photo.page) return;
   photoWrap.dataset.photoPage = photo.page;
+  const loading = photoWrap.querySelector(".detail-photo-loading");
   let image = photoWrap.querySelector(".detail-photo");
   if (!image) {
     image = document.createElement("img");
     image.className = "detail-photo";
     image.alt = `${destination.name}, Kosovo`;
     image.loading = "lazy";
-    image.addEventListener("error", () => { photoWrap.dataset.photoPage = ""; image.remove(); }, { once: true });
+    image.addEventListener("load", () => loading?.remove(), { once: true });
+    image.addEventListener("error", () => {
+      photoWrap.dataset.photoPage = "";
+      image.remove();
+      if (loading) {
+        loading.classList.add("is-failed");
+        loading.innerHTML = `<span>${escapeHtml(t("detail.noPhoto"))}</span>`;
+      }
+    }, { once: true });
     photoWrap.prepend(image);
   }
   image.src = photo.url;
@@ -500,6 +592,7 @@ async function loadHeroPhoto() {
   } catch { /* The styled fallback remains in place when Commons is unavailable. */ }
 }
 
+// Submit a search, select an exact or nearest match, or fall back to OpenStreetMap.
 async function searchPlaces(event) {
   event.preventDefault();
   const query = searchInput.value.trim();
@@ -530,6 +623,7 @@ async function searchPlaces(event) {
   }
 }
 
+// Add or remove a destination from browser-persisted favourites.
 function toggleFavorite(id) {
   if (favorites.has(id)) favorites.delete(id);
   else favorites.add(id);
@@ -563,6 +657,7 @@ function toggleFavoritesView() {
 }
 
 function updateFavoriteCount() { document.getElementById("favourite-count").textContent = favorites.size; }
+// Load saved favourites safely from localStorage.
 function loadFavorites() {
   try { return new Set(JSON.parse(localStorage.getItem(favoritesKey) || "[]").filter((id) => destinations.some((destination) => destination.id === id))); }
   catch { return new Set(); }
@@ -592,6 +687,7 @@ function saveTripPlan() {
   }
 }
 
+// Render trip days, stop counts, and reorder controls.
 function renderTripPlanner() {
   const tabs = document.getElementById("trip-day-tabs");
   const content = document.getElementById("trip-day-content");
@@ -642,6 +738,7 @@ function updateTripAddButtons() {
   });
 }
 
+// Add a new itinerary day and automatically select it.
 function addTripDay() {
   tripPlan.push([]);
   selectedTripDay = tripPlan.length - 1;
@@ -756,6 +853,7 @@ function getGoogleMapsDayRouteLink(day) {
   }
   return `https://www.google.com/maps/dir/?${params}`;
 }
+// Open or close the mobile navigation menu.
 function toggleNavigation() {
   const button = document.getElementById("menu-toggle");
   const expanded = button.getAttribute("aria-expanded") !== "true";
@@ -768,6 +866,13 @@ function closeNavigation() {
   document.getElementById("menu-toggle").setAttribute("aria-label", "Open navigation");
   document.getElementById("main-nav").classList.remove("is-open");
 }
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && document.getElementById("main-nav").classList.contains("is-open")) {
+    closeNavigation();
+    document.getElementById("menu-toggle").focus();
+  }
+});
 function getVenuePhotoUrl(tags) {
   if (tags.image) {
     try {

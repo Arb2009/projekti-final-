@@ -1,5 +1,6 @@
 import { destinations } from "./destinations.js";
 
+// Leaflet state for the Kosovo map, destination markers, and geocoded search results.
 let kosovoBounds;
 const markers = new Map();
 let map;
@@ -8,6 +9,7 @@ let searchMarker;
 let activeCategory = "all";
 let activeDestinationIds = null;
 
+// Initialize Leaflet, fit Kosovo in view, and create destination markers.
 export function initializeMap(onSelect) {
   if (typeof L === "undefined") {
     throw new Error("Leaflet did not load. Check your internet connection and reload the page.");
@@ -30,6 +32,7 @@ export function initializeMap(onSelect) {
   return map;
 }
 
+// Create a custom Leaflet marker for every destination.
 function buildMarkers() {
   for (const destination of destinations) {
     const icon = L.divIcon({
@@ -46,6 +49,7 @@ function buildMarkers() {
   }
 }
 
+// Show or hide map pins according to category and search/filter selections.
 export function filterMapMarkers({ category = "all", destinationIds = null } = {}) {
   activeCategory = category;
   activeDestinationIds = destinationIds;

@@ -4,6 +4,7 @@ import { JSONFile } from "lowdb/node";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+// Express server: serve the website and provide validated review API endpoints.
 const backendDirectory = path.dirname(fileURLToPath(import.meta.url));
 const siteDirectory = backendDirectory;
 const database = new Low(new JSONFile(path.join(backendDirectory, "reviews.json")), { reviews: [] });
@@ -12,7 +13,7 @@ const port = Number(process.env.PORT) || 3000;
 const knownDestinations = new Set([
   "rugova-canyon", "mirusha-waterfalls", "gazivoda-lake", "brezovica-ski-resort", "sharri-mountains",
   "germia-park", "white-drin-waterfall", "radavc-cave", "gadime-cave", "prizren", "prishtina", "peja",
-  "gjakova", "novo-brdo-fortress", "visoki-decani", "gracanica-monastery", "ulpiana",
+  "gjakova", "novo-brdo-fortress", "visoki-decani", "gracanica-monastery", "ulpiana", "adem-jashari-memorial",
 ]);
 
 await database.read();
@@ -25,6 +26,7 @@ app.use(express.static(siteDirectory));
 
 app.get("/api/health", (_request, response) => response.json({ status: "ok" }));
 
+// GET reviews: validate the destination and calculate the average rating.
 app.get("/api/reviews", (request, response) => {
   const destinationId = String(request.query.destinationId || "");
   if (!knownDestinations.has(destinationId)) return response.status(400).json({ error: "Choose a valid destination." });
@@ -33,6 +35,7 @@ app.get("/api/reviews", (request, response) => {
   return response.json({ reviews, count: reviews.length, average });
 });
 
+// POST reviews: sanitize input, validate the rating and destination, then save.
 app.post("/api/reviews", async (request, response, next) => {
   const destinationId = String(request.body?.destinationId || "").trim();
   const name = normalizeText(request.body?.name, 60);
