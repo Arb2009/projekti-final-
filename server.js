@@ -13,7 +13,7 @@ const port = Number(process.env.PORT) || 3000;
 const knownDestinations = new Set([
   "rugova-canyon", "mirusha-waterfalls", "gazivoda-lake", "brezovica-ski-resort", "sharri-mountains",
   "germia-park", "white-drin-waterfall", "radavc-cave", "gadime-cave", "prizren", "prishtina", "peja",
-  "gjakova", "novo-brdo-fortress", "visoki-decani", "gracanica-monastery", "ulpiana", "adem-jashari-memorial",
+  "gjakova", "novo-brdo-fortress", "visoki-decani", "qendra-rinore-decan", "gracanica-monastery", "ulpiana", "adem-jashari-memorial",
 ]);
 
 await database.read();

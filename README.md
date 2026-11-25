@@ -1,6 +1,6 @@
 # Explore Kosovo
 
-A responsive, map-led tourism guide built with HTML, CSS, vanilla JavaScript, Leaflet, and OpenStreetMap. The app includes 17 hand-curated destination coordinates, location search, category filters, browser-saved favourites and day-by-day trip plans, live nearby listings, Wikimedia Commons photographs with visible credits, and visitor reviews persisted by the included backend.
+A responsive, map-led tourism guide built with HTML, CSS, vanilla JavaScript, Leaflet, and OpenStreetMap. The app includes 22 hand-curated destination coordinates, location search, category filters, browser-saved favourites and day-by-day trip plans, live nearby listings, Wikimedia Commons photographs with visible credits, and visitor reviews persisted by the included backend.
 
 ## Run in Visual Studio Code
 

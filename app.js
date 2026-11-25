@@ -1,3 +1,9 @@
+/*
+ * app.js
+ * Main application controller for the Kosovo travel website. It initializes the
+ * UI, handles translations, search and filtering, destination details, favorites,
+ * the interactive map, saved trip planning, notifications, and page events.
+ */
 import { categories, categoryLabels, destinations, getActivityIdeas, getDestinationDescription, getFeaturedDestinations, getPracticalDetails, mapCategories } from "./destinations.js";
 import { filterMapMarkers, fitKosovo, focusDestination, initializeMap, replaceNearbyMarkers, showGeocodedPlace } from "./map.js";
 import { renderReviews } from "./reviews.js";
